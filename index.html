@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>줄을 당겨 보세요 · 반정우</title>
+<meta name="claude:search" content="천장에 매달린 여섯 개의 줄을 마우스로 아래로 당기면 롤스크린이 내려오며 내용이 나타나는 인터랙티브 포트폴리오. 줄을 놓으면 용수철처럼 되돌아간다. 원룸 배치 시뮬레이터 프로젝트의 프로필, 프로젝트, 터미널, 개념, 제작 과정, 연락처를 담았다. 블라인드 줄, 전등 스위치 줄을 닮았다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#efe7d8;--bg2:#e4d9c4;--ink:#2d2a26;--mute:#6f675c;--screen:#fffaf0;--line:#e0d5c0;--acc:#2f7d5b;--cord:#6b5844;--code:#1f2a27;color-scheme:light dark;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b2326;--bg2:#141b1d;--ink:#f1eadc;--mute:#a9a090;--screen:#273136;--line:#3b484d;--acc:#7fd1a8;--cord:#cdb994}}
+:root[data-theme="dark"]{--bg:#1b2326;--bg2:#141b1d;--ink:#f1eadc;--mute:#a9a090;--screen:#273136;--line:#3b484d;--acc:#7fd1a8;--cord:#cdb994}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at 50% 30%,var(--bg) 0,var(--bg2) 100%);background-color:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);user-select:none;-webkit-user-select:none}
+#ceil{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:10px;background:linear-gradient(var(--cord),transparent);opacity:.6}
+#rail{position:fixed;left:0;right:0;top:calc(206px + env(safe-area-inset-top,0px));height:8px;background:linear-gradient(#0003,transparent 70%),var(--cord);z-index:2;border-radius:4px}
+#cords{position:fixed;left:0;top:env(safe-area-inset-top,0px);z-index:4;pointer-events:none;touch-action:none}
+.hit{pointer-events:all;cursor:grab;touch-action:none;outline:none}
+.hit:active{cursor:grabbing}
+.hit:focus-visible .bead{stroke:var(--acc);stroke-width:4}
+#hint{position:fixed;left:0;right:0;top:calc(250px + env(safe-area-inset-top,0px));text-align:center;z-index:1;pointer-events:none;padding:0 20px}
+#hint h1{font-size:clamp(34px,7vw,72px);margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+#hint p{margin:0;color:var(--mute);font-size:clamp(14px,2vw,18px)}
+#hint .arr{display:block;font-size:34px;margin-top:22px;color:var(--acc);animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(12px)}}
+#scr{position:fixed;left:50%;top:calc(212px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(920px,94vw);height:0;overflow:hidden;background:var(--screen);border-radius:0 0 14px 14px;box-shadow:0 20px 50px #0004;z-index:3}
+#scr.anim{transition:height .55s cubic-bezier(.2,.9,.25,1.05)}
+#in{position:absolute;left:0;right:0;top:0;overflow-y:auto;padding:34px clamp(20px,5vw,56px) 40px;user-select:text;-webkit-user-select:text}
+#bar{position:absolute;left:0;right:0;bottom:0;height:18px;background:linear-gradient(#0000,#0003),var(--cord);border-radius:0 0 12px 12px;display:grid;place-items:center}
+#bar i{width:44px;height:4px;border-radius:2px;background:#fff6}
+#cnt{position:fixed;right:18px;bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);z-index:4;letter-spacing:.1em}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--acc);margin:0 0 8px}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px;line-height:1.25}
+h3{font-size:16px;margin:24px 0 8px}
+p{line-height:1.7;margin:0 0 10px;font-size:15.5px}.mute{color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.cols>div{background:var(--bg);border-radius:12px;padding:14px}.cols b{display:block;font-size:26px;color:var(--acc)}.cols span{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:3px 12px;margin:0 6px 6px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--acc);padding:7px;border-bottom:2px solid var(--line)}td{padding:7px;border-bottom:1px solid var(--line);vertical-align:top}
+pre,.term{background:var(--code);color:#bfe3cf;border-radius:10px;padding:14px;font:13px/1.65 'Courier New',monospace;white-space:pre-wrap;overflow-x:auto;margin:10px 0}
+.cmds button{background:var(--code);border:0;border-radius:8px;padding:7px 11px;margin:0 6px 6px 0;font:13px 'Courier New',monospace;color:#8fd0ae;cursor:pointer}
+.note{background:var(--bg);border-left:3px solid var(--acc);padding:10px 14px;border-radius:0 10px 10px 0;font-size:14.5px}
+a{color:var(--acc)}
+:root{--off:#2b2926}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--off:#07090a}}:root[data-theme="dark"]{--off:#07090a}
+.bead{transition:fill .25s}
+#floor{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom,0px));background:linear-gradient(#0000,#0000000f);border-top:3px dotted var(--cord);z-index:1;pointer-events:none}
+#pet{position:fixed;left:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));width:72px;height:72px;z-index:5;cursor:pointer;will-change:transform}
+#pet svg{display:block;width:72px;height:72px;overflow:visible}
+#bub{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--screen);border:1px solid var(--line);color:var(--ink);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 12px #0002}
+.tl{border-left:2px solid var(--line);margin:10px 0 16px 6px;padding-left:22px}.tl>div{position:relative;margin-bottom:16px}.tl>div:before{content:"";position:absolute;left:-29px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--screen)}.tl b{display:block;font-size:16px}.tl span{display:block;font-size:14px;color:var(--mute);line-height:1.6}
+@media(max-width:600px){#rail{top:calc(196px + env(safe-area-inset-top,0px))}#scr{top:calc(202px + env(safe-area-inset-top,0px))}#hint{top:calc(236px + env(safe-area-inset-top,0px))}}
+
+#main{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 24px calc(24px + env(safe-area-inset-bottom,0px));padding-top:calc(24px + env(safe-area-inset-top,0px));background:radial-gradient(ellipse at 50% 30%,var(--bg) 0,var(--bg2) 100%);background-color:var(--bg);box-shadow:0 14px 40px #0004;transition:transform .9s cubic-bezier(.7,0,.2,1),visibility 0s .9s;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #main{--onacc:#10211a}}
+:root[data-theme="dark"] #main{--onacc:#10211a}
+#main:after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(#0000,#0003),var(--cord)}
+#main.up{transform:translateY(-102%);visibility:hidden}
+#main .eyebrow{margin-bottom:14px}
+#main h1{font-size:clamp(44px,10vw,96px);margin:0 0 12px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+#main .sub{margin:0 0 6px;color:var(--mute);font-size:clamp(15px,2.4vw,20px)}
+#main .tag{margin:0 0 34px;color:var(--mute);font-size:clamp(13px,2vw,16px);font-style:italic}
+#main .chips{margin-bottom:34px}
+#go{font:700 17px 'Noto Sans KR',system-ui,sans-serif;background:var(--acc);color:var(--onacc);border:0;border-radius:99px;padding:15px 34px;cursor:pointer;box-shadow:0 8px 22px #0003;transition:transform .15s,box-shadow .15s}
+#go:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0004}
+#go:active{transform:translateY(0)}
+#go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#main{transition:none}}
+#main:not(.up){transition:transform .9s cubic-bezier(.7,0,.2,1),visibility 0s}
+#back{position:fixed;right:84px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;font:700 13px 'Noto Sans KR',system-ui,sans-serif;background:var(--screen);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;box-shadow:0 4px 12px #0002}
+#back:hover{border-color:var(--acc);color:var(--acc)}
+#back:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#main .mc{position:relative;z-index:2}
+#main .grid{position:absolute;inset:-60px;z-index:0;background-image:linear-gradient(var(--cord) 1px,transparent 1px),linear-gradient(90deg,var(--cord) 1px,transparent 1px);background-size:48px 48px;opacity:.13;animation:gd 24s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 0,transparent 75%);mask-image:radial-gradient(ellipse at 50% 45%,#000 0,transparent 75%)}
+@keyframes gd{to{background-position:48px 48px}}
+.fx{position:absolute;width:clamp(70px,11vw,140px);z-index:1;pointer-events:none;transition:transform .4s ease-out}
+.fx svg{display:block;width:100%;fill:none;stroke:var(--cord);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.32;animation:flt var(--t,7s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes flt{from{transform:translateY(-8px) rotate(-3deg)}to{transform:translateY(10px) rotate(3deg)}}
+.lamp{position:absolute;top:0;left:50%;margin-left:-40px;width:80px;height:100px;z-index:1;pointer-events:none;transform-origin:50% 0;animation:sway 5s ease-in-out infinite alternate}
+.lamp svg{position:relative;display:block}
+.lamp .glow{position:absolute;top:60px;left:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#ffd98a66 0,#ffd98a00 65%);animation:glow 3.2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes glow{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.05)}}
+#main .r{opacity:0}
+#main.in .r{animation:rise .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i)*.12s)}
+#main .ch{display:inline-block;opacity:0}
+#main.in .ch{animation:pop .75s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.3s + var(--i)*.13s)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(34px) scale(.8)}to{opacity:1;transform:none}}
+#go{position:relative}
+#go:before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--acc);pointer-events:none;animation:ring 2.2s ease-out infinite}
+@keyframes ring{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.3,1.55)}}
+#go .ar{display:inline-block;animation:bob2 1.4s ease-in-out infinite}
+@keyframes bob2{50%{transform:translateY(4px)}}
+@media (max-width:700px){.fx:nth-child(5){display:none}}
+@media (max-height:620px){.lamp{display:none}}
+@media (prefers-reduced-motion:reduce){#main *,#main *:before{animation:none!important;transition:none!important}#main .r,#main .ch{opacity:1}}
+</style>
+</head>
+<body>
+<div id="main" class="in" role="dialog" aria-label="메인 화면">
+<div class="grid" aria-hidden="true"></div>
+<div class="fxs" aria-hidden="true">
+<div class="fx" data-d="16" style="left:5%;top:12%"><svg viewBox="0 0 100 70" style="--t:7s;--dl:0s"><path d="M10 30h80"/><path d="M16 30v34M84 30v34"/><rect x="36" y="8" width="28" height="18" rx="2"/><path d="M50 26v4"/></svg></div>
+<div class="fx" data-d="12" style="left:82%;top:10%"><svg viewBox="0 0 100 70" style="--t:8s;--dl:-2s"><path d="M36 44h28l-4 22H40z"/><path d="M50 44V12"/><path d="M50 34c-12-2-18-10-18-18 10 0 18 6 18 18z"/><path d="M50 28c10-2 16-8 16-16-9 0-16 5-16 16z"/></svg></div>
+<div class="fx" data-d="20" style="left:4%;top:64%"><svg viewBox="0 0 100 70" style="--t:9s;--dl:-4s"><rect x="8" y="28" width="84" height="28" rx="4"/><rect x="8" y="12" width="12" height="44" rx="3"/><rect x="28" y="32" width="22" height="10" rx="3"/><path d="M14 56v8M86 56v8"/></svg></div>
+<div class="fx" data-d="18" style="left:80%;top:66%"><svg viewBox="0 0 100 70" style="--t:8s;--dl:-1s"><rect x="14" y="22" width="72" height="26" rx="8"/><rect x="4" y="30" width="16" height="26" rx="6"/><rect x="80" y="30" width="16" height="26" rx="6"/><path d="M20 56v6M80 56v6"/></svg></div>
+<div class="fx" data-d="10" style="left:3%;top:38%"><svg viewBox="0 0 100 70" style="--t:10s;--dl:-5s"><rect x="22" y="6" width="56" height="60" rx="3"/><path d="M22 26h56M22 46h56"/><path d="M32 26V14M40 26V16M52 46V34M62 46V36"/></svg></div>
+</div>
+<div class="lamp" aria-hidden="true"><div class="glow"></div><svg viewBox="0 0 80 100" width="80" height="100"><path d="M40 0V52" stroke="var(--cord)" stroke-width="3" stroke-linecap="round"/><path d="M22 52h36l10 28H12z" fill="var(--cord)"/><circle cx="40" cy="83" r="7" fill="#ffd98a"/></svg></div>
+<div class="mc">
+<p class="eyebrow r" style="--i:0">PORTFOLIO 2026</p>
+<h1 aria-label="반정우"><span class="ch" aria-hidden="true" style="--i:0">반</span><span class="ch" aria-hidden="true" style="--i:1">정</span><span class="ch" aria-hidden="true" style="--i:2">우</span></h1>
+<p class="sub r" style="--i:3">Junior Backend Engineer</p>
+<p class="tag r" style="--i:4">원룸 배치 시뮬레이터 · Place it before you buy it.</p>
+<div class="chips r" style="--i:5"><span class="chip">JavaScript</span><span class="chip">Three.js</span><span class="chip">WebGL</span></div>
+<div class="r" style="--i:6"><button id="go" type="button">프로젝트 보기 <span class="ar">↓</span></button></div>
+</div>
+</div>
+<div id="ceil"></div>
+<div id="hint"><h1>반정우</h1><p>원룸 배치 시뮬레이터 · Portfolio 2026</p><span class="arr">↓</span><p>천장의 줄을 아래로 당겨 보세요</p></div>
+<div id="rail"></div>
+<div id="scr"><div id="in"></div><div id="bar"><i></i></div></div>
+<svg id="cords" aria-label="포트폴리오 줄"></svg>
+<div id="floor"></div><div id="pet" role="img" aria-label="귀여운 고양이 캐릭터"><div id="bub"></div><svg viewBox="0 0 80 80"><g id="parms" style="opacity:0"><path d="M29 50L34 -4M51 50L46 -4" stroke="#6b5844" stroke-width="8.5" stroke-linecap="round" fill="none"/><path d="M29 50L34 -4M51 50L46 -4" stroke="#f4c98a" stroke-width="4.5" stroke-linecap="round" fill="none"/></g><path id="ptail" d="M60 60Q78 58 73 38" fill="none" stroke="#e0ab68" stroke-width="6" stroke-linecap="round"/><path d="M18 32L21 11L37 24Z" fill="#f4c98a" stroke="#6b5844" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 32L59 11L43 24Z" fill="#f4c98a" stroke="#6b5844" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 26L24 17L31 23Z" fill="#f2a7a7"/><path d="M57 26L56 17L49 23Z" fill="#f2a7a7"/><g class="ft"><ellipse cx="30" cy="68" rx="7" ry="4.5" fill="#f4c98a" stroke="#6b5844" stroke-width="2.5"/></g><g class="ft"><ellipse cx="50" cy="68" rx="7" ry="4.5" fill="#f4c98a" stroke="#6b5844" stroke-width="2.5"/></g><ellipse cx="40" cy="47" rx="26" ry="21" fill="#f4c98a" stroke="#6b5844" stroke-width="2.5"/><path d="M37 28V33M43 28V33" stroke="#d9a45f" stroke-width="2" stroke-linecap="round"/><ellipse cx="40" cy="58" rx="12" ry="6" fill="#fff3dc"/><ellipse cx="23" cy="52" rx="4" ry="2.4" fill="#f29c9c" opacity=".75"/><ellipse cx="57" cy="52" rx="4" ry="2.4" fill="#f29c9c" opacity=".75"/><g class="pp"><circle r="4.4" fill="#2b2926"/><circle cx="1.4" cy="-1.5" r="1.4" fill="#fff"/></g><g class="pp"><circle r="4.4" fill="#2b2926"/><circle cx="1.4" cy="-1.5" r="1.4" fill="#fff"/></g><circle cx="40" cy="50" r="1.6" fill="#d9777d"/><path d="M36.5 52Q40 56 43.5 52" fill="none" stroke="#6b5844" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+<button id="back" type="button" aria-label="메인 화면으로 돌아가기">← 메인으로</button>
+<div id="cnt">0 / 6</div>
+
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+var K=[
+['profile','PROFILE'],['project','PROJECT'],['terminal','TERMINAL'],['concept','CONCEPT'],['making','MAKING'],['contact','CONTACT']];
+var P={
+profile:'<p class="eyebrow">01 / PROFILE</p><h2>반정우</h2><p style="margin:0 0 8px;font-size:15px">✉ <a href="mailto:zkdkkdjd12@naver.com">zkdkkdjd12@naver.com</a></p><p class="mute">Junior Backend Engineer · 걸어 볼 수 있는 방을 만드는 인터랙티브 웹 개발자</p><p>평면도 숫자로는 알 수 없는 공간감을 브라우저에서 직접 확인하게 하는 도구를 만들었습니다. 설치도 서버도 없이 파일 하나로 열립니다.</p><div><span class="chip">JavaScript</span><span class="chip">Three.js</span><span class="chip">WebGL</span><span class="chip">인터랙티브 웹</span></div><div class="cols"><div><b>3인</b><span>반정우</span></div><div><b>2026</b><span>09.01 ~ 12.22</span></div><div><b>~1MB</b><span>단일 HTML 웹앱</span></div></div><h3>CAREER</h3><div class="tl"><div><b>uni 대학교 커뮤니티 앱 개발</b></div><div><b>대한민국 육군 만기전역</b></div><div><b>학술대회 참여</b></div></div><h3>LICENSES</h3><div class="cols"><div><b style="font-size:20px">운전면허 1종 보통</b><span>[취득일 입력]</span></div><div><b style="font-size:20px">컴퓨터 활용 자격증</b><span>[급수 · 취득일 입력]</span></div></div><p class="note">대괄호 [ ] 부분은 자료에 없어서 비워 두었습니다. 제출 전에 직접 채워 주세요. 팀원별 담당 범위도 함께 적어 주세요.</p>',
+project:'<p class="eyebrow">02 / PROJECT</p><h2>원룸 배치 시뮬레이터</h2><p class="mute">방 크기부터 창문·복층·햇빛 방향까지, 이사 전에 가구를 먼저 놓아 보는 브라우저 3D 도구</p><div class="cols"><div><b>51</b><span>배치 가능한 부품</span></div><div><b>~4,600</b><span>줄(주석 포함) 앱 코드</span></div><div><b>0</b><span>서버·로그인·설치</span></div></div><h3>문제 → 목표</h3><p>가로·세로 숫자만으로는 가구가 들어가는지, 문이 열리는지, 햇빛이 어디까지 들어오는지 알기 어렵습니다. 그래서 실제 치수 입력, 가구 배치, 1인칭 이동, 시간·계절별 채광을 한 파일로 제공합니다.</p><h3>기능 여섯 가지</h3><div class="cols"><div><p><b style="font-size:16px">가구 배치</b>끌어서 옮기고 각도·크기·높이를 cm로 조절</p></div><div><p><b style="font-size:16px">방 구조 편집</b>ㄱ·ㄴ·凸·凹자 외벽, 칸막이, 벽 그리기</p></div><div><p><b style="font-size:16px">복층과 창문</b>복층 위치·깊이·높이, 창문 크기·창턱·커튼</p></div><div><p><b style="font-size:16px">꾸미기</b>바닥재·벽지·커튼·문 색, 가구 부위별 색</p></div><div><p><b style="font-size:16px">햇빛·계절·창밖</b>시간대·계절·방향, 층수와 풍경</p></div><div><p><b style="font-size:16px">1인칭·평면·단면</b>키를 입력해 걸어 보는 시점</p></div></div>',
+terminal:'<p class="eyebrow">03 / TERMINAL</p><h2>결정과 실패 동작</h2><p class="mute">명령어를 눌러 확인해 보세요.</p><div class="cmds"><button data-c="decisions">cat decisions.log</button><button data-c="failures">./save --failures</button><button data-c="measure">./measure --fps</button><button data-c="roadmap">cat roadmap.md</button></div><div class="term" id="out">$ _</div>',
+concept:'<p class="eyebrow">04 / CONCEPT</p><h2>설계 원칙과 구조</h2><h3>구조</h3><p>UI 패널 → 방 모델·가구 → Three.js 씬·조명 → WebGL 렌더러(매 프레임 갱신). 상태는 snapshot()으로 JSON이 되고 restore()로 같은 방이 복원됩니다.</p><div class="cols"><div><p><b style="font-size:16px">ROOM-BOUND</b>가구는 방 경계 안으로 보정 (clampItem)</p></div><div><p><b style="font-size:16px">ROUND-TRIP</b>저장하면 같은 방으로 복원</p></div><div><p><b style="font-size:16px">GRACEFUL</b>약한 기기는 가벼운 모드로 다시 열기</p></div></div><h3>시점 3종</h3><p>3D 궤도(카메라를 가린 외벽은 자동 투명) · TOP 평면 · WALK 1인칭(충돌 검사로 벽과 가구를 통과하지 않음)</p><p class="note"><b>설계 판단.</b> 투명해진 벽도 그림자는 남깁니다. 시점을 돌려도 햇빛을 막는 효과가 사라지지 않아 채광 판단이 일관됩니다. 일조는 실제 계산이 아닌 “체감”용 근사입니다.</p>',
+making:'<p class="eyebrow">05 / MAKING</p><h2>만드는 과정</h2><h3>가구 51종은 도형 조합 코드</h3><p>상자·원통을 코드로 조합해 외부 에셋 없이 파일 하나에 담았습니다. 가구 16 · 작업 8 · 욕실 8 · 가전·생활 7 · 조명·장식 6 · 구조 6.</p><pre>function bedBuilder(w) {\n  return function (g) {\n    box(g, w, 0.28, 2.0, M.oak, 0,0,0);\n    box(g, w-0.06, 0.2, 1.94, M.sheet, 0,0.28,0);\n  };\n}</pre><h3>“놓기 쉬움”이 기준인 조작</h3><table><tr><th>상황</th><th>동작</th><th>구현</th></tr><tr><td>가구 끌기</td><td>방 경계 밖으로 못 나감</td><td>clampItem</td></tr><tr><td>모니터·스탠드</td><td>책상 표면에 붙음</td><td>snapToSurface</td></tr><tr><td>화장실 부품</td><td>5cm 격자, 벽 30cm 안이면 밀착</td><td>snapBath</td></tr><tr><td>지우기</td><td>윤곽선 표시, 되돌리기</td><td>undoErase</td></tr></table><h3>입력 규칙</h3><p>층고 2.3–5.5m(불러오기에서도 보정) · 눈높이는 키(100–220cm)에서 11cm를 뺀 값 · 창문은 벽에 들어가는지 검사(fitsWin)</p>',
+contact:'<p class="eyebrow">06 / CONTACT</p><h2>Place it before<br>you buy it.</h2><p class="mute">가구를 사기 전에 먼저 놓아 보고, 계약하기 전에 먼저 걸어 볼 수 있는 도구를 계속 만들어 가겠습니다.</p><h3>반정우 · Junior Backend Engineer</h3><p>✉ <a href="mailto:zkdkkdjd12@naver.com">zkdkkdjd12@naver.com</a><br>GitHub github.com/banjeong-woo</p>'};
+var T={
+decisions:'$ cat decisions.log\n\n[단일 HTML + Three.js] 설치·서버 없이 공유\n  → 4,600여 줄 한 파일, 모듈 분리 검토\n[도형 조합 가구] 외부 모델 없이 51종\n  → 외형 정교도 한계\n[JSON 스냅샷] 저장·공유·복원을 한 형식으로\n  → 포맷 변경 시 마이그레이션 필요\n[일조는 근사] 체감 확인이 목적\n  → 정밀 분석은 범위 밖',
+failures:'$ ./save --failures\n\n저장소 사용 불가   → 앱 계속 동작, “파일로 저장” 안내\n다른 형식 파일     → 안내 후 중단 (v !== 1)\n층고 범위 밖       → 2.3–5.5m로 보정해 복원\n목록에 없는 바닥재 → 저장된 색·종류로 재생성\n저장 데이터 삭제   → 처음 상태로 시작',
+measure:'$ ./measure --fps\n\n지표      기본          가벼운 모드\nFPS       측정 후 입력  측정 후 입력\n로딩      측정 후 입력  측정 후 입력\n메모리    측정 후 입력  측정 후 입력\n\n가벼운 모드: 안티앨리어싱 끔 · 저전력 GPU · 해상도 배율 상한 2 → 1.25\n성능 수치는 측정 전이라 적지 않았습니다.',
+roadmap:'$ cat roadmap.md\n\n[검증 예정]\n- 구조: 구획을 모듈로 분리, 핵심 로직 테스트\n- 성능: 기기별 FPS·메모리 측정\n- 사용성: 실제 사용자 테스트\n\n[계획, 미구현]\n- 가구에 제품 정보·가격 연결, 쇼핑 리스트\n- 원룸·투룸 구조 템플릿, 배치 공유'};
+
+var svg=document.getElementById('cords'),scr=document.getElementById('scr'),inn=document.getElementById('in'),hint=document.getElementById('hint');
+var REST=[112,138,102,130,108,124],MAXP=230,THR=70,FULL=150;
+var C=[],W=0,H=0,TOP=212,cur=null,seen={};
+K.forEach(function(k,i){
+  var g=document.createElementNS(NS,'g');
+  g.innerHTML='<path class="r1" fill="none" stroke="var(--cord)" stroke-width="3" stroke-linecap="round"/><path class="r2" fill="none" stroke="var(--bg)" stroke-width="1.2" stroke-dasharray="2 5" opacity=".6"/><g class="hit" tabindex="0" role="button" aria-label="'+k[1]+' 줄"><circle class="hc" r="30" fill="transparent"/><path class="tas" fill="var(--cord)" opacity=".8"/><circle class="bead" r="9" fill="var(--off)" stroke="var(--screen)" stroke-width="2"/><text class="tx" text-anchor="middle" font-weight="800" fill="var(--ink)" style="pointer-events:none;letter-spacing:.06em"></text></g>';
+  svg.appendChild(g);
+  var o={g:g,k:k[0],l:k[1],i:i,pull:0,vel:0,dx:0,vx:0,drag:false,r1:g.querySelector('.r1'),r2:g.querySelector('.r2'),hit:g.querySelector('.hit'),bead:g.querySelector('.bead'),tas:g.querySelector('.tas'),hc:g.querySelector('.hc'),tx:g.querySelector('.tx')};
+  C.push(o);bind(o);
+});
+function size(){
+  W=innerWidth;var sa=parseFloat(getComputedStyle(document.body).paddingTop)||0;
+  svg.setAttribute('width',W);svg.setAttribute('height',400);svg.setAttribute('viewBox','0 0 '+W+' 400');
+  TOP=(W<=600?202:212);H=Math.max(240,innerHeight-sa-TOP-100);
+  inn.style.height=(H-18)+'px';
+  C.forEach(function(o){o.ax=W*(o.i+.5)/6;o.tx.setAttribute('font-size',W<600?9:12)});
+  if(cur&&!anim)scr.style.height=H+'px';
+}
+var anim=false;
+function setH(h,animate){
+  if(animate){scr.classList.add('anim');anim=true;setTimeout(function(){scr.classList.remove('anim');anim=false},600)}else scr.classList.remove('anim');
+  scr.style.height=h+'px';hint.style.opacity=Math.max(0,1-h/140);
+}
+function load(k){
+  inn.innerHTML=P[k];inn.scrollTop=0;
+  if(k==='terminal'){var out=document.getElementById('out');inn.querySelectorAll('.cmds button').forEach(function(b){b.onclick=function(){out.textContent=T[b.dataset.c]}})}
+}
+function lit(k){C.forEach(function(o){o.bead.setAttribute('fill',o.k===k?'var(--acc)':'var(--off)')})}
+function mark(o){seen[o.k]=1;document.getElementById('cnt').textContent=Object.keys(seen).length+' / 6'}
+function bind(o){
+  var mode,sy,sx,sp;
+  o.hit.addEventListener('pointerdown',function(e){
+    e.preventDefault();o.hit.setPointerCapture(e.pointerId);o.drag=true;sy=e.clientY;sx=e.clientX;sp=o.pull;
+    mode=(cur===o.k)?'close':'open';
+    if(mode==='open'){load(o.k);setH(0,false)}
+  });
+  o.hit.addEventListener('pointermove',function(e){
+    if(!o.drag)return;
+    o.pull=Math.max(0,Math.min(MAXP,sp+e.clientY-sy));o.dx=Math.max(-45,Math.min(45,(e.clientX-sx)*.6));
+    var f=Math.min(1,o.pull/FULL);
+    setH(mode==='open'?H*f:H*(1-f),false);
+  });
+  function up(){
+    if(!o.drag)return;o.drag=false;var ok=o.pull>=THR;
+    if(mode==='open'){if(ok){cur=o.k;mark(o);lit(o.k);setH(H,true)}else{cur=null;lit(null);setH(0,true)}}
+    else{if(ok){cur=null;lit(null);setH(0,true)}else setH(H,true)}
+  }
+  o.hit.addEventListener('pointerup',up);o.hit.addEventListener('pointercancel',up);
+  o.hit.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();
+    o.vel=16;
+    if(cur===o.k){cur=null;lit(null);setH(0,true)}else{load(o.k);cur=o.k;mark(o);lit(o.k);setH(H,true)}
+  });
+}
+addEventListener('keydown',function(e){if(e.key==='Escape'&&cur){cur=null;lit(null);setH(0,true)}});
+addEventListener('portfolio-close',function(){if(cur){cur=null;lit(null);setH(0,true)}});
+addEventListener('resize',size);size();
+function frame(t){
+  C.forEach(function(o){
+    if(!o.drag){
+      o.vel=(o.vel-0.2*o.pull)*0.86;o.pull+=o.vel;
+      o.vx=(o.vx-0.15*o.dx)*0.86;o.dx+=o.vx;
+      if(o.pull<0){o.pull=0;o.vel*=-.3}
+    }
+    var idle=o.drag?0:Math.sin(t/900+o.i*1.3)*3*Math.max(0,1-o.pull/20);
+    var hx=o.ax+o.dx+idle,hy=REST[o.i]+o.pull;
+    var cx=o.ax+(hx-o.ax)*.2+idle*.6,cy=hy*.55;
+    var d='M'+o.ax+' 0Q'+cx+' '+cy+' '+hx+' '+hy;
+    o.r1.setAttribute('d',d);o.r2.setAttribute('d',d);
+    o.bead.setAttribute('cx',hx);o.bead.setAttribute('cy',hy+10);
+    o.hc.setAttribute('cx',hx);o.hc.setAttribute('cy',hy+14);
+    o.tas.setAttribute('d','M'+(hx-3)+' '+(hy+18)+'L'+(hx-6)+' '+(hy+30)+'L'+(hx+6)+' '+(hy+30)+'L'+(hx+3)+' '+(hy+18)+'Z');
+    o.tx.setAttribute('x',hx);o.tx.setAttribute('y',hy+48);o.tx.textContent=o.l;
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+var pet=document.getElementById('pet'),bub=document.getElementById('bub'),psv=pet.querySelector('svg'),pe=[].slice.call(pet.querySelectorAll('.pp')),pf=[].slice.call(pet.querySelectorAll('.ft')),ptail=document.getElementById('ptail'),parms=document.getElementById('parms');
+var px=W*.5,tx=px,dir=1,wait=60,hop=0,lastCur=null,mx=W*.5,my=innerHeight*.5,sp=0,lastD=null,climb=0,lastWant=0;
+addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY});
+function say(s,ms){bub.textContent=s;bub.style.opacity=1;clearTimeout(sp);sp=setTimeout(function(){bub.style.opacity=0},ms||1800)}
+pet.addEventListener('click',function(){hop=.001;var a=['안녕! 👋','줄을 당겨 봐~','반정우 포트폴리오야','쓰담쓰담 💚','나랑 놀자 🐾'];say(a[Math.floor(Math.random()*a.length)])});
+function petFrame(t){
+  var ax=null;if(cur){C.forEach(function(o){if(o.k===cur)ax=o.ax})}
+  if(cur!==lastCur){lastCur=cur;hop=.001;say(cur?'우와! 불 켜졌다 💡':'불 껐어~ 🌙',1600)}
+  var D=null;C.forEach(function(o){if(o.drag)D=o});
+  if(D&&!lastD)say('영차! 💪',1300);
+  lastD=D;if(D)ax=D.ax+D.dx;
+  pet.style.pointerEvents=D?'none':'';
+  if(ax!==null)tx=ax;
+  var d=tx-px,walk=Math.abs(d)>3;
+  if(walk){px+=Math.sign(d)*Math.min(Math.abs(d),D?8:ax!==null?2.8:1.1);dir=d>0?1:-1}
+  else if(ax===null){wait--;if(wait<=0){tx=40+Math.random()*Math.max(10,W-100);wait=80+Math.random()*220}}
+  px=Math.max(36,Math.min(W-36,px));
+  var bob=walk?Math.abs(Math.sin(t/110))*5:Math.sin(t/500)*1.2;
+  if(hop>0){hop+=.05;bob+=Math.sin(hop*Math.PI)*24;if(hop>=1)hop=0}
+  var tgt=D?1:0;climb+=(tgt-climb)*(tgt?.16:.08);if(climb<.003)climb=0;
+  var up=0;if(climb>0){if(D)lastWant=svg.getBoundingClientRect().top+REST[D.i]+D.pull+34;up=climb*Math.max(0,pet.offsetTop-lastWant)}
+  if(climb>.3)bob=Math.sin(t/90)*1.5;
+  pet.style.transform='translate('+(px-36)+'px,'+(-(bob+up))+'px)';
+  parms.style.opacity=Math.min(1,climb*1.6);
+  psv.style.transform='scaleX('+dir+')';
+  var r=pet.getBoundingClientRect(),cx=r.left+36,cy=r.top+40,ex=Math.max(-1,Math.min(1,(mx-cx)/90))*2,ey=Math.max(-1,Math.min(1,(my-cy)/90))*2;
+  if(ax!==null&&!walk){ex=0;ey=-2}
+  var b=climb>.3?.3:((t%3400)<140?.12:1);
+  pe.forEach(function(e,i){e.setAttribute('transform','translate('+((i?50:30)+ex*dir)+' '+(44+ey)+') scale(1 '+b+')')});
+  pf.forEach(function(f,i){var o=climb>.3?-(2+Math.sin(t/90+i*Math.PI)*2):(walk?Math.max(0,Math.sin(t/110+i*Math.PI))*3:0);f.setAttribute('transform','translate(0 '+(-o)+')')});
+  ptail.setAttribute('transform','rotate('+(Math.sin(t/260)*(walk?16:10))+' 58 58)');
+  requestAnimationFrame(petFrame);
+}
+requestAnimationFrame(petFrame);
+addEventListener('portfolio-open',function(){setTimeout(function(){say('안녕! 줄을 당겨 봐 🐾',2600)},900)});
+})();
+</script>
+<script>
+(function(){
+var m=document.getElementById('main'),go=document.getElementById('go'),back=document.getElementById('back'),c=document.getElementById('cords');
+var fx=m.querySelectorAll('.fx'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function showCords(push){
+  dispatchEvent(new Event('portfolio-open'));
+  m.classList.add('up');m.setAttribute('aria-hidden','true');
+  c.inert=false;back.inert=false;
+  if(push){try{history.pushState({v:'project'},'','#project')}catch(e){}}
+  back.focus({preventScroll:true});
+}
+function showMain(){
+  dispatchEvent(new Event('portfolio-close'));
+  m.classList.remove('in');void m.offsetWidth;m.classList.add('in');
+  m.classList.remove('up');m.removeAttribute('aria-hidden');
+  c.inert=true;back.inert=true;
+  go.focus({preventScroll:true});
+}
+go.addEventListener('click',function(){showCords(true)});
+back.addEventListener('click',function(){
+  if(history.state&&history.state.v==='project'){history.back()}else{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}showMain()}
+});
+addEventListener('popstate',function(){if(location.hash==='#project')showCords(false);else showMain()});
+m.addEventListener('pointermove',function(e){
+  if(still)return;
+  var x=(e.clientX/innerWidth-.5)*2,y=(e.clientY/innerHeight-.5)*2;
+  fx.forEach(function(f){var d=+f.dataset.d;f.style.transform='translate('+(-x*d).toFixed(1)+'px,'+(-y*d).toFixed(1)+'px)'});
+});
+c.inert=true;back.inert=true;
+if(location.hash==='#project'){m.style.transition='none';showCords(false);requestAnimationFrame(function(){m.style.transition=''})}
+})();
+</script>
+</body>
+</html>
